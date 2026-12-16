@@ -1,0 +1,107 @@
+# Taskmaster — Roadmap and Task List
+
+## Product goal
+
+Build a program manager that reads a configuration file, reports the status of
+managed programs, and lets an operator start, stop, and restart them. Deliver it
+in three stages: a standalone application, a daemon with a separate shell
+controller, and a graphical interface.
+
+## Stage 1 — Standalone application
+
+The first version runs as one application and provides the core features.
+
+- [ ] **Define managed-program configuration**
+	- Specify the config format, required fields, defaults, and validation rules.
+	- Include program name, command/arguments, working directory, environment,
+		and any restart or health-check settings needed by the first version.
+- [ ] **Read and parse the config file**
+	- Report file, syntax, and validation errors clearly.
+	- Reject invalid configuration without partially applying it.
+- [ ] **Model program lifecycle and status**
+	- Track configured programs and runtime state (for example: stopped,
+		starting, running, stopping, and failed).
+	- Capture useful details such as PID, start time, and last error where
+		available.
+- [ ] **Display status for all managed programs**
+	- Show each program's state and relevant runtime details.
+	- Handle programs that have not started or have exited unexpectedly.
+- [ ] **Start a managed program**
+	- Start it using its configured command, arguments, working directory, and
+		environment.
+	- Return a clear result if it is already running or cannot be started.
+- [ ] **Stop a managed program**
+	- Stop it safely and report failures or timeouts.
+	- Define and implement the platform-appropriate shutdown behavior.
+- [ ] **Restart a managed program**
+	- Stop a running program before starting it again and report either failure.
+- [ ] **Reload configuration without stopping Taskmaster**
+	- Parse and validate the replacement config before applying it.
+	- Preserve running programs when possible; define behavior for changed or
+		removed entries and report reload errors without losing the last valid
+		configuration.
+- [ ] **Add basic operator experience**
+	- Provide a simple command-line interface for listing status and issuing
+		start, stop, restart, and reload actions.
+	- Add help and usage examples.
+- [ ] **Add tests and operational documentation**
+	- Test config parsing, lifecycle operations, status reporting, and reload
+		behavior, including error cases.
+	- Document setup, configuration, commands, and known limitations.
+
+## Stage 2 — Daemon and separate shell controller
+
+Run the manager in the background; use a separate shell program to control it.
+
+- [ ] **Extract reusable manager and control interfaces**
+	- Keep lifecycle and configuration logic independent of the user interface.
+- [ ] **Implement daemon mode**
+	- Start, stop, and report the daemon's own status reliably.
+	- Handle termination signals and shut down managed programs cleanly.
+- [ ] **Add local inter-process communication**
+	- Define a versioned request/response protocol for status, start, stop,
+		restart, and config reload.
+	- Restrict access to the local control endpoint and validate all requests.
+- [ ] **Build the shell controller**
+	- Connect to the daemon and expose status and lifecycle commands.
+	- Show useful errors when the daemon is unavailable or a request fails.
+- [ ] **Support live config reload in daemon mode**
+	- Trigger reload through the controller and return validation/apply results.
+- [ ] **Add daemon integration tests and usage docs**
+	- Cover communication failures, daemon shutdown, and controller behavior.
+
+## Stage 3 — Graphical interface
+
+Add a graphical client for monitoring and controlling the daemon.
+
+- [ ] **Choose GUI technology and architecture**
+	- Decide whether the GUI is a desktop or web application and document the
+		decision and daemon connection approach.
+- [ ] **Build the program overview**
+	- Display all managed programs, status, and relevant runtime details.
+- [ ] **Add lifecycle controls**
+	- Support start, stop, and restart with clear progress and outcome feedback.
+- [ ] **Add configuration reload and feedback**
+	- Let the user trigger a reload and inspect validation or apply errors.
+- [ ] **Handle connection and accessibility states**
+	- Show daemon disconnected/reconnecting states and provide keyboard-friendly
+		controls, readable labels, and clear error messages.
+- [ ] **Add GUI tests, packaging, and documentation**
+	- Test key views and actions, document installation, and define release steps.
+
+## Backlog / future tasks
+
+Add new work here as it is identified. Break larger items into smaller tasks
+with an outcome or acceptance criteria.
+
+- [ ] _To be defined_
+- [ ] _To be defined_
+
+## Decisions and open questions
+
+- [ ] Choose the configuration format and config-file location.
+- [ ] Decide which operating systems are supported and how process shutdown
+	differs between them.
+- [ ] Define health checks, automatic restart policy, and log handling scope.
+- [ ] Choose the daemon IPC mechanism and authentication/access-control model.
+- [ ] Choose GUI platform and technology.
